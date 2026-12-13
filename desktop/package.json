@@ -1,0 +1,12 @@
+{
+  "name": "binance-copy-helper-desktop",
+  "version": "2.0.0",
+  "description": "Local Playwright desktop bridge for Binance Official Copy-Trading Slot Assistant",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
