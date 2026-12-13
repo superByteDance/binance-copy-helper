@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         币安官方合约跟单名额抢位助手 (Open-Source Edition)
-// @namespace    https://github.com/superjiangs/binance-copy-helper
+// @namespace    https://github.com/superByteDance/binance-copy-helper
 // @version      2.0.0
 // @description  24h 同源监控币安官方合约跟单带单员空位，发现空位自动唤起官方跟单面板、填入金额/止损并快速提交申请。非场外、不碰私钥与 API Secret。
-// @author       superjiangs (MIT License)
+// @author       superByteDance (MIT License)
 // @match        https://www.binance.com/*/copy-trading/lead-details/*
 // @match        https://www.binance.info/*/copy-trading/lead-details/*
 // @grant        none
