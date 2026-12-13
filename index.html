@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUANT-SNIPE // 币安合约跟单空位雷达与极速抢位终端 (Open-Source)</title>
+  <title>QUANT-SNIPE 3D // 币安合约跟单空位雷达与极速抢位终端 (Open-Source)</title>
   <style>
     :root {
-      --bg-void: #05070c;
-      --bg-base: #080c14;
-      --bg-panel: rgba(13, 18, 30, 0.88);
-      --bg-panel-solid: #0d121e;
-      --bg-elevated: #131a2b;
-      --bg-input: #090d17;
-      --border-dim: rgba(148, 163, 184, 0.13);
-      --border-mid: rgba(148, 163, 184, 0.24);
-      --border-gold: rgba(240, 185, 11, 0.45);
-      --border-emerald: rgba(14, 203, 129, 0.48);
-      --border-crimson: rgba(246, 70, 93, 0.42);
+      --bg-void: #04060b;
+      --bg-base: #070b14;
+      --bg-panel: rgba(11, 16, 28, 0.78);
+      --bg-panel-solid: #0b101c;
+      --bg-elevated: rgba(18, 26, 44, 0.88);
+      --bg-input: rgba(6, 10, 19, 0.92);
+      --border-dim: rgba(148, 163, 184, 0.14);
+      --border-mid: rgba(148, 163, 184, 0.26);
+      --border-gold: rgba(240, 185, 11, 0.5);
+      --border-emerald: rgba(14, 203, 129, 0.55);
+      --border-crimson: rgba(246, 70, 93, 0.45);
       --gold: #f0b90b;
+      --gold-bright: #ffd644;
       --gold-soft: rgba(240, 185, 11, 0.14);
       --emerald: #0ecb81;
-      --emerald-soft: rgba(14, 203, 129, 0.14);
+      --emerald-bright: #3dfca9;
+      --emerald-soft: rgba(14, 203, 129, 0.15);
       --crimson: #f6465d;
-      --crimson-soft: rgba(246, 70, 93, 0.14);
+      --crimson-soft: rgba(246, 70, 93, 0.15);
       --cyan: #00e5ff;
-      --cyan-soft: rgba(0, 229, 255, 0.13);
+      --cyan-soft: rgba(0, 229, 255, 0.14);
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
-      --text-muted: #596780;
+      --text-muted: #60708b;
       --mono: "JetBrains Mono", "SF Mono", "DIN Alternate", Menlo, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Inter", "Microsoft YaHei", sans-serif;
     }
@@ -38,12 +40,9 @@
       min-height: 100vh;
       background-color: var(--bg-void);
       background-image:
-        radial-gradient(ellipse 65% 45% at 18% 8%, rgba(240, 185, 11, 0.08), transparent 65%),
-        radial-gradient(ellipse 55% 45% at 85% 16%, rgba(0, 229, 255, 0.065), transparent 65%),
-        radial-gradient(ellipse 55% 45% at 62% 92%, rgba(14, 203, 129, 0.06), transparent 70%),
-        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        radial-gradient(ellipse 68% 48% at 15% 6%, rgba(240, 185, 11, 0.10), transparent 64%),
+        radial-gradient(ellipse 56% 46% at 86% 12%, rgba(0, 229, 255, 0.085), transparent 64%),
+        radial-gradient(ellipse 60% 48% at 52% 96%, rgba(14, 203, 129, 0.085), transparent 68%);
       color: var(--text-primary);
       font-family: var(--sans);
       font-size: 13px;
@@ -51,19 +50,51 @@
       -webkit-font-smoothing: antialiased;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Full-bleed 3D Spatial Perspective Grid & Particle Backdrop */
+    #bg3dCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    /* Subtle CRT micro-scanline sheen over background */
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 52%, rgba(3, 5, 10, 0.62) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 3px
+        );
     }
 
     /* Top Tactical HUD Ribbon */
     .hud-header {
-      height: 58px;
+      height: 60px;
       padding: 0 22px;
-      background: rgba(7, 10, 18, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-dim);
+      background: linear-gradient(180deg, rgba(8, 12, 22, 0.92) 0%, rgba(6, 9, 17, 0.84) 100%);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(240, 185, 11, 0.12);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -73,22 +104,38 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
+    /* 3D Rotating Holographic Brand Cube Emblem */
     .radar-emblem {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, rgba(240, 185, 11, 0.22), rgba(240, 185, 11, 0.05));
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(240, 185, 11, 0.24), rgba(0, 229, 255, 0.08));
       border: 1px solid var(--border-gold);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 18px rgba(240, 185, 11, 0.18);
+      box-shadow:
+        0 0 22px rgba(240, 185, 11, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
       position: relative;
+      perspective: 260px;
+      transform-style: preserve-3d;
+      flex-shrink: 0;
     }
 
-    .radar-emblem svg { width: 20px; height: 20px; }
+    .radar-emblem svg {
+      width: 21px;
+      height: 21px;
+      animation: emblemFloat 4.8s ease-in-out infinite;
+    }
+
+    @keyframes emblemFloat {
+      0%, 100% { transform: rotateY(-14deg) rotateX(8deg) scale(1); }
+      50% { transform: rotateY(14deg) rotateX(-8deg) scale(1.06); }
+    }
 
     .brand-titles {
       display: flex;
@@ -108,23 +155,26 @@
 
     .brand-code {
       font-family: var(--mono);
-      color: var(--gold);
-      font-size: 13px;
-      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #ffd644 0%, #f0b90b 55%, #00e5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
     }
 
     .brand-subline {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       font-family: var(--mono);
-      letter-spacing: 0.4px;
+      letter-spacing: 0.45px;
     }
 
     .hud-badges {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-left: 6px;
+      margin-left: 4px;
     }
 
     .pill-tag {
@@ -133,23 +183,43 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.2px;
       white-space: nowrap;
+      backdrop-filter: blur(8px);
     }
 
     .pill-emerald {
-      background: var(--emerald-soft);
-      color: #34f5a6;
-      border: 1px solid rgba(14, 203, 129, 0.36);
+      background: linear-gradient(135deg, rgba(14, 203, 129, 0.16), rgba(14, 203, 129, 0.06));
+      color: #3dfca9;
+      border: 1px solid rgba(14, 203, 129, 0.42);
+      box-shadow: 0 0 16px rgba(14, 203, 129, 0.12);
     }
 
     .pill-cyan {
-      background: var(--cyan-soft);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(0, 229, 255, 0.05));
       color: var(--cyan);
-      border: 1px solid rgba(0, 229, 255, 0.32);
+      border: 1px solid rgba(0, 229, 255, 0.34);
       font-family: var(--mono);
+    }
+
+    .pill-toggle {
+      cursor: pointer;
+      background: rgba(240, 185, 11, 0.12);
+      color: var(--gold-bright);
+      border: 1px solid rgba(240, 185, 11, 0.38);
+      font-family: var(--mono);
+      transition: all 0.18s ease;
+    }
+    .pill-toggle:hover {
+      background: rgba(240, 185, 11, 0.2);
+      box-shadow: 0 0 14px rgba(240, 185, 11, 0.25);
+    }
+    .pill-toggle.off {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-muted);
+      border-color: var(--border-dim);
     }
 
     .live-dot {
@@ -157,25 +227,26 @@
       height: 7px;
       border-radius: 50%;
       background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
       animation: pulseGlow 1.8s infinite ease-in-out;
     }
 
     @keyframes pulseGlow {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
+      50% { opacity: 0.45; transform: scale(0.8); }
     }
 
     .hud-actions {
       display: flex;
       align-items: center;
       gap: 9px;
+      flex-shrink: 0;
     }
 
     .btn {
-      height: 34px;
+      height: 35px;
       padding: 0 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 12.5px;
       font-weight: 700;
       font-family: var(--sans);
@@ -184,96 +255,204 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.16s ease;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
       text-decoration: none;
       border: 1px solid transparent;
       white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.985);
     }
 
     .btn-gold {
-      background: linear-gradient(180deg, #f8cc28 0%, #e5ab05 100%);
-      color: #080b11;
-      border-color: #fbd538;
-      box-shadow: 0 0 20px rgba(240, 185, 11, 0.26);
+      background: linear-gradient(180deg, #ffd644 0%, #f0b90b 52%, #d89b00 100%);
+      color: #070a10;
+      border-color: #ffe374;
+      box-shadow:
+        0 6px 22px rgba(240, 185, 11, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
     }
-    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-gold::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -65%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(24deg);
+      animation: btnShimmer 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes btnShimmer {
+      0%, 62% { left: -65%; }
+      100% { left: 135%; }
+    }
+    .btn-gold:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(240, 185, 11, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
 
     .btn-emerald {
-      background: linear-gradient(180deg, #15dc8e 0%, #0bb572 100%);
-      color: #04130c;
-      border-color: #2ef2a3;
-      box-shadow: 0 0 22px rgba(14, 203, 129, 0.25);
+      background: linear-gradient(180deg, #25f09e 0%, #0ecb81 55%, #099f64 100%);
+      color: #03150d;
+      border-color: #52ffba;
+      box-shadow:
+        0 8px 24px rgba(14, 203, 129, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
-    .btn-emerald:hover { filter: brightness(1.06); }
+    .btn-emerald:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(14, 203, 129, 0.45);
+    }
 
     .btn-glass {
-      background: rgba(19, 26, 43, 0.85);
+      background: linear-gradient(180deg, rgba(22, 31, 52, 0.88) 0%, rgba(13, 19, 34, 0.88) 100%);
       color: var(--text-primary);
-      border-color: var(--border-mid);
+      border-color: rgba(148, 163, 184, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.3);
     }
     .btn-glass:hover {
       border-color: var(--gold);
-      color: var(--gold);
+      color: var(--gold-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(240, 185, 11, 0.16), inset 0 1px 0 rgba(240, 185, 11, 0.22);
     }
 
     .btn-stop {
-      background: rgba(246, 70, 93, 0.14);
-      color: #ff6b81;
-      border-color: rgba(246, 70, 93, 0.35);
+      background: linear-gradient(180deg, rgba(246, 70, 93, 0.2), rgba(246, 70, 93, 0.1));
+      color: #ff758a;
+      border-color: rgba(246, 70, 93, 0.4);
     }
     .btn-stop:disabled {
-      background: rgba(19, 26, 43, 0.55);
+      background: rgba(15, 21, 35, 0.58);
       color: var(--text-muted);
       border-color: var(--border-dim);
       cursor: not-allowed;
+      box-shadow: none;
     }
 
-    /* Main Cockpit Layout */
+    /* Main Cockpit Layout with 3D Perspective Stage */
     .cockpit {
+      position: relative;
+      z-index: 5;
       width: 100%;
       max-width: 1440px;
       margin: 0 auto;
-      padding: 14px 20px 12px;
+      padding: 15px 20px 10px;
       display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 14px;
+      grid-template-columns: 398px 1fr;
+      gap: 15px;
       flex: 1;
+      perspective: 1800px;
     }
 
+    /* 3D Hardware-Grade Glassmorphic Panels */
     .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      border-radius: 13px;
+      --spot-x: 50%;
+      --spot-y: 0%;
+      --rx: 0deg;
+      --ry: 0deg;
+      background:
+        radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgba(240, 185, 11, 0.085), transparent 55%),
+        linear-gradient(165deg, rgba(16, 23, 39, 0.86) 0%, rgba(9, 13, 23, 0.88) 100%);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.52),
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 -1px 0 rgba(0, 0, 0, 0.45) inset;
+      transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
+      animation: panelDockIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Subtle tactical corner ticks */
+    body.no-3d .panel {
+      transform: none !important;
+      animation: none !important;
+    }
+
+    .panel:hover {
+      border-color: rgba(240, 185, 11, 0.32);
+      box-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.62),
+        0 0 28px rgba(240, 185, 11, 0.07),
+        0 1px 0 rgba(255, 255, 255, 0.11) inset;
+    }
+
+    @keyframes panelDockIn {
+      from {
+        opacity: 0;
+        transform: perspective(1200px) translateY(14px) rotateX(5deg) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
+      }
+    }
+
+    .panel:nth-child(2) { animation-delay: 0.07s; }
+
+    /* Top specular metallic edge */
     .panel::before {
       content: "";
       position: absolute;
       top: 0;
-      left: 16px;
-      right: 16px;
+      left: 18px;
+      right: 18px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), rgba(240, 185, 11, 0.35), rgba(0, 229, 255, 0.25), transparent);
       pointer-events: none;
+      z-index: 2;
+    }
+
+    /* HUD tactical corner brackets */
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 10px;
+      pointer-events: none;
+      background:
+        linear-gradient(to right, rgba(240, 185, 11, 0.32) 10px, transparent 10px) 0 0 / 100% 1px no-repeat,
+        linear-gradient(to bottom, rgba(240, 185, 11, 0.32) 10px, transparent 10px) 0 0 / 1px 100% no-repeat,
+        linear-gradient(to left, rgba(0, 229, 255, 0.28) 10px, transparent 10px) 100% 0 / 100% 1px no-repeat,
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.28) 10px, transparent 10px) 100% 0 / 1px 100% no-repeat,
+        linear-gradient(to right, rgba(148, 163, 184, 0.18) 10px, transparent 10px) 0 100% / 100% 1px no-repeat,
+        linear-gradient(to top, rgba(148, 163, 184, 0.18) 10px, transparent 10px) 0 100% / 1px 100% no-repeat,
+        linear-gradient(to left, rgba(14, 203, 129, 0.26) 10px, transparent 10px) 100% 100% / 100% 1px no-repeat,
+        linear-gradient(to top, rgba(14, 203, 129, 0.26) 10px, transparent 10px) 100% 100% / 1px 100% no-repeat;
+      opacity: 0.7;
+      z-index: 2;
     }
 
     .panel-head {
       padding: 12px 16px 10px;
-      border-bottom: 1px solid var(--border-dim);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      position: relative;
+      z-index: 3;
     }
 
     .panel-title {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.4px;
@@ -282,19 +461,20 @@
 
     .panel-title .accent-bar {
       width: 3px;
-      height: 13px;
+      height: 14px;
       border-radius: 2px;
-      background: var(--gold);
-      box-shadow: 0 0 8px var(--gold);
+      background: linear-gradient(180deg, #ffd644, #f0b90b);
+      box-shadow: 0 0 10px rgba(240, 185, 11, 0.75);
     }
 
     .panel-sub {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
+      letter-spacing: 0.4px;
     }
 
-    /* LEFT RAIL: Target Radar & Slot Gauge */
+    /* LEFT RAIL */
     .left-rail {
       display: flex;
       flex-direction: column;
@@ -302,10 +482,12 @@
     }
 
     .target-dock {
-      padding: 13px 15px 14px;
+      padding: 12px 15px 13px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+      position: relative;
+      z-index: 3;
     }
 
     .search-box-row {
@@ -317,44 +499,51 @@
     .dark-input, .dark-select {
       height: 34px;
       background: var(--bg-input);
-      border: 1px solid var(--border-mid);
+      border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 8px;
       padding: 0 10px;
       color: var(--text-primary);
       font-size: 12px;
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.16s, box-shadow 0.16s;
       width: 100%;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     .dark-input.mono { font-family: var(--mono); }
     .dark-input:focus, .dark-select:focus {
       border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(240, 185, 11, 0.15);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(240, 185, 11, 0.18);
     }
 
+    /* Clean single-row 3-column preset bar */
     .preset-strip {
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      flex-wrap: wrap;
     }
 
     .preset-btn {
-      background: rgba(19, 26, 43, 0.9);
+      background: linear-gradient(180deg, rgba(20, 29, 48, 0.92), rgba(12, 18, 32, 0.92));
       border: 1px solid var(--border-dim);
       color: var(--text-secondary);
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 5px 6px;
+      border-radius: 7px;
       font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
       font-family: var(--sans);
-      transition: all 0.14s;
+      transition: all 0.16s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .preset-btn:hover, .preset-btn.active {
       border-color: var(--border-gold);
-      color: var(--gold);
-      background: rgba(240, 185, 11, 0.1);
+      color: var(--gold-bright);
+      background: linear-gradient(180deg, rgba(240, 185, 11, 0.18), rgba(240, 185, 11, 0.06));
+      box-shadow: 0 0 14px rgba(240, 185, 11, 0.14);
     }
 
     /* Trader Identity & Sparkline Header */
@@ -364,7 +553,9 @@
       flex-direction: column;
       justify-content: space-between;
       flex: 1;
-      gap: 12px;
+      gap: 11px;
+      position: relative;
+      z-index: 3;
     }
 
     .trader-banner {
@@ -373,9 +564,10 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(19, 26, 43, 0.95), rgba(11, 16, 28, 0.95));
-      border: 1px solid var(--border-dim);
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(22, 31, 52, 0.92), rgba(10, 15, 27, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.32);
     }
 
     .trader-id-group {
@@ -386,19 +578,21 @@
     }
 
     .hex-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #253352, #121a2d);
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #2b3c61, #10182b);
       border: 1px solid var(--border-gold);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 17px;
-      color: var(--gold);
+      font-size: 18px;
+      color: var(--gold-bright);
       flex-shrink: 0;
-      box-shadow: inset 0 0 12px rgba(240, 185, 11, 0.18);
+      box-shadow:
+        0 6px 18px rgba(240, 185, 11, 0.18),
+        inset 0 0 14px rgba(240, 185, 11, 0.22);
     }
 
     .t-name-line {
@@ -420,13 +614,13 @@
       padding: 2px 6px;
       border-radius: 4px;
       background: var(--gold-soft);
-      color: var(--gold);
-      border: 1px solid rgba(240, 185, 11, 0.32);
+      color: var(--gold-bright);
+      border: 1px solid rgba(240, 185, 11, 0.36);
     }
 
     .t-pid {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.8px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -440,54 +634,171 @@
 
     .spark-label {
       font-family: var(--mono);
-      font-size: 10px;
-      color: var(--emerald);
-      font-weight: 700;
+      font-size: 10.5px;
+      color: var(--emerald-bright);
+      font-weight: 800;
+      text-shadow: 0 0 10px rgba(14, 203, 129, 0.4);
     }
 
-    /* Circular Tactical Slot Gauge */
+    /* 3D GYROSCOPIC ORBITAL RADAR CORE */
     .gauge-stage {
       display: grid;
-      grid-template-columns: 164px 1fr;
-      gap: 14px;
+      grid-template-columns: 170px 1fr;
+      gap: 12px;
       align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 30% 50%, rgba(246, 70, 93, 0.08), rgba(8, 12, 20, 0.72) 72%);
-      border: 1px solid var(--border-dim);
-      transition: all 0.3s ease;
+      padding: 12px 12px;
+      border-radius: 13px;
+      background:
+        radial-gradient(circle at 28% 50%, rgba(246, 70, 93, 0.14), rgba(6, 10, 18, 0.84) 70%);
+      border: 1px solid rgba(246, 70, 93, 0.22);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
     }
 
     .gauge-stage.open-mode {
-      background: radial-gradient(circle at 30% 50%, rgba(14, 203, 129, 0.16), rgba(8, 12, 20, 0.8) 74%);
-      border-color: var(--border-emerald);
-      box-shadow: 0 0 28px rgba(14, 203, 129, 0.14);
+      background:
+        radial-gradient(circle at 28% 50%, rgba(14, 203, 129, 0.24), rgba(6, 11, 20, 0.88) 72%);
+      border-color: rgba(14, 203, 129, 0.58);
+      box-shadow:
+        0 0 36px rgba(14, 203, 129, 0.18),
+        inset 0 0 34px rgba(14, 203, 129, 0.12);
     }
 
     .ring-box {
-      width: 156px;
-      height: 156px;
+      width: 166px;
+      height: 166px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      perspective: 640px;
+      transform-style: preserve-3d;
+    }
+
+    /* 3D Gyroscopic Precessing Orbital Rings */
+    .gyro-orbit {
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+
+    .gyro-orbit-1 {
+      border: 1.4px solid rgba(0, 229, 255, 0.42);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.24), inset 0 0 8px rgba(0, 229, 255, 0.12);
+      animation: gyroSpinA 7.5s linear infinite;
+    }
+    .gyro-orbit-1::after {
+      content: "";
+      position: absolute;
+      top: -3.5px;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      margin-left: -3.5px;
+      border-radius: 50%;
+      background: #00e5ff;
+      box-shadow: 0 0 12px #00e5ff, 0 0 22px #00e5ff;
+    }
+
+    .gyro-orbit-2 {
+      inset: 10px;
+      border: 1.2px dashed rgba(240, 185, 11, 0.48);
+      animation: gyroSpinB 9.8s linear infinite;
+    }
+    .gyro-orbit-2::after {
+      content: "";
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      border-radius: 50%;
+      background: #ffd644;
+      box-shadow: 0 0 12px #f0b90b;
+    }
+
+    .gyro-orbit-3 {
+      inset: -2px;
+      border: 1px solid rgba(246, 70, 93, 0.28);
+      animation: gyroSpinC 12s linear infinite;
+    }
+
+    .gauge-stage.open-mode .gyro-orbit-1 {
+      border-color: rgba(14, 203, 129, 0.72);
+      box-shadow: 0 0 18px rgba(14, 203, 129, 0.36);
+      animation-duration: 3.4s;
+    }
+    .gauge-stage.open-mode .gyro-orbit-1::after {
+      background: #3dfca9;
+      box-shadow: 0 0 14px #0ecb81, 0 0 26px #0ecb81;
+    }
+    .gauge-stage.open-mode .gyro-orbit-2 {
+      border-color: rgba(0, 229, 255, 0.58);
+      animation-duration: 4.6s;
+    }
+    .gauge-stage.open-mode .gyro-orbit-3 {
+      border-color: rgba(14, 203, 129, 0.45);
+      animation-duration: 6s;
+    }
+
+    @keyframes gyroSpinA {
+      0%   { transform: rotateX(68deg) rotateY(20deg) rotateZ(0deg); }
+      100% { transform: rotateX(68deg) rotateY(20deg) rotateZ(360deg); }
+    }
+    @keyframes gyroSpinB {
+      0%   { transform: rotateX(62deg) rotateY(-36deg) rotateZ(360deg); }
+      100% { transform: rotateX(62deg) rotateY(-36deg) rotateZ(0deg); }
+    }
+    @keyframes gyroSpinC {
+      0%   { transform: rotateX(76deg) rotateY(4deg) rotateZ(0deg); }
+      100% { transform: rotateX(76deg) rotateY(4deg) rotateZ(360deg); }
+    }
+
+    body.no-3d .gyro-orbit {
+      animation: none !important;
+      opacity: 0.22;
+    }
+
+    /* 3D Shockwave Ripple on Slot Capture */
+    .shockwave-ring {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(14, 203, 129, 0.85);
+      box-shadow: 0 0 24px rgba(14, 203, 129, 0.6);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .gauge-stage.open-mode .shockwave-ring {
+      animation: shockRipple 2.4s cubic-bezier(0.15, 0.8, 0.25, 1) infinite;
+    }
+    @keyframes shockRipple {
+      0%   { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(1.38); opacity: 0; }
     }
 
     .ring-svg {
-      width: 156px;
-      height: 156px;
-      transform: rotate(-90deg);
+      width: 152px;
+      height: 152px;
+      transform: rotate(-90deg) translateZ(10px);
+      position: relative;
+      z-index: 2;
     }
 
     .ring-track {
       fill: none;
-      stroke: rgba(148, 163, 184, 0.12);
+      stroke: rgba(148, 163, 184, 0.13);
       stroke-width: 9;
     }
 
     .ring-ticks {
       fill: none;
-      stroke: rgba(148, 163, 184, 0.18);
+      stroke: rgba(148, 163, 184, 0.22);
       stroke-width: 2;
       stroke-dasharray: 2 8.2;
     }
@@ -495,29 +806,32 @@
     .ring-progress {
       fill: none;
       stroke: var(--crimson);
-      stroke-width: 9;
+      stroke-width: 9.5;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
-      filter: drop-shadow(0 0 6px rgba(246, 70, 93, 0.55));
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+      filter: drop-shadow(0 0 8px rgba(246, 70, 93, 0.65));
     }
 
     .gauge-stage.open-mode .ring-progress {
       stroke: var(--emerald);
-      filter: drop-shadow(0 0 8px rgba(14, 203, 129, 0.7));
+      filter: drop-shadow(0 0 12px rgba(14, 203, 129, 0.85));
     }
 
     .radar-sweep {
       position: absolute;
-      inset: 14px;
+      inset: 18px;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, transparent 72%, rgba(0, 229, 255, 0.22) 100%);
-      opacity: 0;
+      background: conic-gradient(from 0deg, transparent 68%, rgba(0, 229, 255, 0.28) 100%);
+      opacity: 0.45;
       pointer-events: none;
+      animation: radarSpin 3.4s linear infinite;
+      z-index: 1;
     }
 
     .radar-sweep.spinning {
       opacity: 1;
-      animation: radarSpin 1.5s linear infinite;
+      animation-duration: 1.15s;
+      background: conic-gradient(from 0deg, transparent 60%, rgba(14, 203, 129, 0.36) 100%);
     }
 
     @keyframes radarSpin {
@@ -532,13 +846,15 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      transform: translateZ(28px);
+      z-index: 3;
     }
 
     .ring-caption {
-      font-size: 10px;
+      font-size: 9.5px;
       font-family: var(--mono);
       color: var(--text-muted);
-      letter-spacing: 0.6px;
+      letter-spacing: 0.8px;
     }
 
     .ring-count {
@@ -548,11 +864,12 @@
       color: var(--crimson);
       letter-spacing: -0.5px;
       margin: 2px 0;
+      text-shadow: 0 0 14px rgba(246, 70, 93, 0.4);
     }
 
     .gauge-stage.open-mode .ring-count {
-      color: var(--emerald);
-      text-shadow: 0 0 16px rgba(14, 203, 129, 0.45);
+      color: var(--emerald-bright);
+      text-shadow: 0 0 20px rgba(14, 203, 129, 0.65);
     }
 
     .ring-badge {
@@ -562,13 +879,15 @@
       border-radius: 999px;
       background: var(--crimson-soft);
       color: #ff7a8d;
-      border: 1px solid rgba(246, 70, 93, 0.32);
+      border: 1px solid rgba(246, 70, 93, 0.38);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
     .gauge-stage.open-mode .ring-badge {
-      background: var(--emerald-soft);
-      color: #38f8aa;
-      border-color: rgba(14, 203, 129, 0.45);
+      background: rgba(14, 203, 129, 0.22);
+      color: #52ffba;
+      border-color: rgba(14, 203, 129, 0.6);
+      box-shadow: 0 0 16px rgba(14, 203, 129, 0.3);
     }
 
     .alpha-matrix {
@@ -582,10 +901,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 9px;
-      border-radius: 7px;
-      background: rgba(15, 22, 36, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      padding: 6.5px 9px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(18, 26, 43, 0.88), rgba(11, 17, 30, 0.88));
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .alpha-row:hover {
+      transform: translateX(2px);
+      border-color: rgba(240, 185, 11, 0.3);
     }
 
     .alpha-row span {
@@ -602,21 +927,23 @@
       white-space: nowrap;
     }
 
+    /* 3D Beveled LED Saturation Array */
     .saturation-meter {
       padding: 9px 11px;
-      border-radius: 9px;
-      background: rgba(10, 15, 26, 0.86);
-      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      background: rgba(8, 13, 24, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.14);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     .sat-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 10.8px;
       color: var(--text-secondary);
     }
 
@@ -624,19 +951,25 @@
       display: grid;
       grid-template-columns: repeat(20, 1fr);
       gap: 3px;
-      height: 7px;
+      height: 9px;
     }
 
     .sat-seg {
-      border-radius: 2px;
-      background: rgba(246, 70, 93, 0.78);
-      box-shadow: 0 0 6px rgba(246, 70, 93, 0.25);
+      border-radius: 2.5px;
+      background: linear-gradient(180deg, #ff6b81 0%, #d93048 100%);
+      box-shadow: 0 0 7px rgba(246, 70, 93, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       transition: all 0.25s ease;
     }
 
     .sat-seg.free-slot {
-      background: var(--emerald);
-      box-shadow: 0 0 9px var(--emerald);
+      background: linear-gradient(180deg, #62ffbe 0%, #0ecb81 100%);
+      box-shadow: 0 0 12px var(--emerald), 0 0 22px rgba(14, 203, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      animation: ledPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { transform: scaleY(1); filter: brightness(1); }
+      50% { transform: scaleY(1.22); filter: brightness(1.3); }
     }
 
     /* Master Trigger Pad */
@@ -651,10 +984,11 @@
       align-items: center;
       justify-content: space-between;
       padding: 8px 11px;
-      border-radius: 8px;
-      background: rgba(9, 13, 23, 0.9);
-      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      background: rgba(7, 11, 20, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.14);
       font-size: 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
     }
 
     .status-left {
@@ -669,19 +1003,19 @@
       height: 8px;
       border-radius: 50%;
       background: var(--gold);
-      box-shadow: 0 0 8px var(--gold);
+      box-shadow: 0 0 10px var(--gold);
     }
-    .state-orb.running { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-    .state-orb.sniped { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .state-orb.running { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .state-orb.sniped { background: var(--emerald-bright); box-shadow: 0 0 14px var(--emerald); }
 
     .exec-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1.55fr 1fr;
       gap: 8px;
     }
 
     .btn-launch {
-      height: 40px;
+      height: 41px;
       font-size: 13.5px;
       letter-spacing: 0.4px;
     }
@@ -702,8 +1036,9 @@
       cursor: pointer;
       font-family: var(--sans);
       opacity: 0.9;
+      transition: opacity 0.15s, text-shadow 0.15s;
     }
-    .ghost-link:hover { opacity: 1; text-decoration: underline; }
+    .ghost-link:hover { opacity: 1; text-decoration: underline; text-shadow: 0 0 10px rgba(0, 229, 255, 0.4); }
 
     /* RIGHT MAIN DECK */
     .right-deck {
@@ -713,12 +1048,14 @@
       min-width: 0;
     }
 
-    /* Top Chart Panel: Oscilloscope */
+    /* Top Chart Panel: 3D Oscilloscope */
     .chart-panel-body {
       padding: 12px 16px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      position: relative;
+      z-index: 3;
     }
 
     .kpi-ribbon {
@@ -728,13 +1065,19 @@
     }
 
     .kpi-box {
-      background: rgba(9, 13, 23, 0.82);
-      border: 1px solid var(--border-dim);
-      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(16, 23, 39, 0.88), rgba(8, 12, 22, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 9px;
       padding: 7px 10px;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .kpi-box:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 229, 255, 0.34);
     }
 
     .kpi-box span {
@@ -744,19 +1087,22 @@
 
     .kpi-box strong {
       font-family: var(--mono);
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 800;
       color: #f8fafc;
     }
 
     .canvas-frame {
       position: relative;
-      height: 196px;
+      height: 204px;
       width: 100%;
-      background: linear-gradient(180deg, rgba(6, 10, 18, 0.95) 0%, rgba(10, 15, 26, 0.92) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 10px;
+      background:
+        radial-gradient(ellipse 70% 60% at 70% 40%, rgba(0, 229, 255, 0.06), transparent 65%),
+        linear-gradient(180deg, rgba(5, 9, 17, 0.96) 0%, rgba(9, 14, 26, 0.94) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 11px;
       overflow: hidden;
+      box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.55);
     }
 
     #waveformCanvas {
@@ -776,10 +1122,12 @@
       font-size: 10.5px;
       color: var(--text-secondary);
       pointer-events: none;
-      background: rgba(6, 9, 15, 0.72);
-      padding: 3px 9px;
-      border-radius: 6px;
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      z-index: 2;
     }
 
     .leg-item {
@@ -794,37 +1142,64 @@
       border-radius: 2px;
     }
 
-    /* 5-Stage Tactical Execution Pipeline */
+    /* 5-Stage Tactical Execution Pipeline with Neon Flow Connectors */
     .pipeline-strip {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      padding: 11px 16px;
-      background: rgba(8, 12, 21, 0.72);
-      border-top: 1px solid var(--border-dim);
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(6, 10, 19, 0.78);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      position: relative;
+      z-index: 3;
     }
 
     .pipe-node {
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(15, 21, 35, 0.85);
-      border: 1px solid var(--border-dim);
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(18, 25, 42, 0.88), rgba(11, 16, 28, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.14);
       display: flex;
       flex-direction: column;
       gap: 3px;
       position: relative;
-      transition: all 0.22s ease;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Directional connector chevron between pipeline stages */
+    .pipe-node:not(:last-child)::after {
+      content: "›";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-54%);
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: rgba(148, 163, 184, 0.32);
+      pointer-events: none;
+      transition: color 0.25s, text-shadow 0.25s;
+    }
+    .pipe-node.done-step:not(:last-child)::after {
+      color: var(--emerald-bright);
+      text-shadow: 0 0 10px var(--emerald);
+    }
+
+    .pipe-node:hover {
+      transform: translateY(-2px);
     }
 
     .pipe-node.active-probe {
-      border-color: rgba(0, 229, 255, 0.45);
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.12);
+      border-color: rgba(0, 229, 255, 0.48);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.15), inset 0 1px 0 rgba(0, 229, 255, 0.2);
     }
 
     .pipe-node.done-step {
-      border-color: rgba(14, 203, 129, 0.5);
-      background: linear-gradient(180deg, rgba(14, 203, 129, 0.13), rgba(13, 19, 32, 0.9));
-      box-shadow: 0 0 16px rgba(14, 203, 129, 0.12);
+      border-color: rgba(14, 203, 129, 0.58);
+      background: linear-gradient(180deg, rgba(14, 203, 129, 0.18), rgba(10, 19, 28, 0.94));
+      box-shadow: 0 8px 22px rgba(14, 203, 129, 0.16), inset 0 1px 0 rgba(61, 252, 169, 0.28);
+      transform: translateY(-2px);
     }
 
     .pipe-top {
@@ -836,13 +1211,13 @@
       color: var(--text-muted);
     }
 
-    .pipe-node.done-step .pipe-top { color: var(--emerald); font-weight: 700; }
-    .pipe-node.active-probe .pipe-top { color: var(--cyan); font-weight: 700; }
+    .pipe-node.done-step .pipe-top { color: var(--emerald-bright); font-weight: 800; }
+    .pipe-node.active-probe .pipe-top { color: var(--cyan); font-weight: 800; }
 
     .pipe-name {
       font-size: 12px;
       font-weight: 800;
-      color: #e2e8f0;
+      color: #f1f5f9;
     }
 
     .pipe-detail {
@@ -854,10 +1229,10 @@
       text-overflow: ellipsis;
     }
 
-    /* Bottom Split Deck: Order Strategy + Live HFT Stream */
+    /* Bottom Split Deck */
     .bottom-split {
       display: grid;
-      grid-template-columns: 1.08fr 1fr;
+      grid-template-columns: 1.02fr 1.06fr;
       gap: 14px;
       flex: 1;
     }
@@ -867,6 +1242,8 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
+      position: relative;
+      z-index: 3;
     }
 
     .mode-tabs {
@@ -881,20 +1258,21 @@
 
     .mode-tab {
       height: 30px;
-      border: none;
+      border: 1px solid transparent;
       border-radius: 6px;
       background: transparent;
       color: var(--text-secondary);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.16s;
     }
 
     .mode-tab.active {
-      background: linear-gradient(180deg, rgba(240, 185, 11, 0.22), rgba(240, 185, 11, 0.1));
-      color: var(--gold);
-      border: 1px solid var(--border-gold);
+      background: linear-gradient(180deg, rgba(240, 185, 11, 0.24), rgba(240, 185, 11, 0.08));
+      color: var(--gold-bright);
+      border-color: var(--border-gold);
+      box-shadow: 0 0 16px rgba(240, 185, 11, 0.15);
     }
 
     .form-2col {
@@ -924,8 +1302,8 @@
       right: 9px;
       font-family: var(--mono);
       font-size: 11px;
-      font-weight: 700;
-      color: var(--gold);
+      font-weight: 800;
+      color: var(--gold-bright);
       pointer-events: none;
     }
 
@@ -938,22 +1316,23 @@
     .qa-chip {
       flex: 1;
       height: 22px;
-      background: rgba(19, 26, 43, 0.85);
+      background: rgba(19, 27, 45, 0.88);
       border: 1px solid var(--border-dim);
       border-radius: 5px;
       color: var(--text-secondary);
       font-family: var(--mono);
       font-size: 10.5px;
       cursor: pointer;
+      transition: all 0.14s;
     }
-    .qa-chip:hover { border-color: var(--border-gold); color: var(--gold); }
+    .qa-chip:hover { border-color: var(--border-gold); color: var(--gold-bright); background: rgba(240, 185, 11, 0.1); }
 
     .engine-params {
       display: grid;
       grid-template-columns: 1.55fr 0.8fr 0.65fr 0.75fr;
       gap: 7px;
-      padding-top: 4px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.12);
+      padding-top: 5px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.14);
     }
 
     .agree-bar {
@@ -963,8 +1342,8 @@
       gap: 8px;
       padding: 7px 10px;
       border-radius: 8px;
-      background: rgba(9, 13, 23, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(7, 11, 21, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.12);
       font-size: 11.5px;
       color: var(--text-secondary);
     }
@@ -982,7 +1361,7 @@
       height: 14px;
     }
 
-    /* HFT Live Execution Tape */
+    /* HFT Live Execution Stream */
     .tape-body {
       padding: 10px 14px 12px;
       display: flex;
@@ -990,6 +1369,8 @@
       justify-content: space-between;
       height: calc(100% - 43px);
       gap: 8px;
+      position: relative;
+      z-index: 3;
     }
 
     .tape-list {
@@ -998,50 +1379,58 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      padding-right: 3px;
+      padding-right: 2px;
       font-family: var(--mono);
       font-size: 11.5px;
     }
 
     .tape-row {
       display: grid;
-      grid-template-columns: 54px 62px 1fr;
+      grid-template-columns: 52px 60px 1fr;
       align-items: center;
       gap: 6px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: rgba(9, 13, 22, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.08);
+      padding: 5.5px 8px;
+      border-radius: 7px;
+      background: rgba(8, 12, 22, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.09);
+      animation: tapeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes tapeSlideIn {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
     .tape-row.highlight-open {
-      background: rgba(14, 203, 129, 0.12);
-      border-color: rgba(14, 203, 129, 0.4);
+      background: linear-gradient(90deg, rgba(14, 203, 129, 0.18), rgba(14, 203, 129, 0.07));
+      border-color: rgba(14, 203, 129, 0.48);
+      box-shadow: 0 0 14px rgba(14, 203, 129, 0.12);
     }
 
     .tape-row.highlight-commit {
-      background: rgba(240, 185, 11, 0.12);
-      border-color: rgba(240, 185, 11, 0.42);
+      background: linear-gradient(90deg, rgba(240, 185, 11, 0.18), rgba(240, 185, 11, 0.06));
+      border-color: rgba(240, 185, 11, 0.48);
+      box-shadow: 0 0 14px rgba(240, 185, 11, 0.12);
     }
 
-    .t-ts { color: var(--text-muted); font-size: 11px; }
+    .t-ts { color: var(--text-muted); font-size: 10.8px; }
 
     .t-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 1px 6px;
+      padding: 1.5px 5px;
       border-radius: 4px;
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 800;
       letter-spacing: 0.3px;
     }
 
-    .tb-probe { background: rgba(0, 229, 255, 0.13); color: var(--cyan); }
+    .tb-probe { background: rgba(0, 229, 255, 0.14); color: var(--cyan); }
     .tb-ready { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
-    .tb-open  { background: rgba(14, 203, 129, 0.22); color: #38f8aa; }
-    .tb-commit { background: rgba(240, 185, 11, 0.24); color: var(--gold); }
-    .tb-warn  { background: rgba(246, 70, 93, 0.2); color: #ff7a8d; }
+    .tb-open  { background: rgba(14, 203, 129, 0.24); color: #52ffba; }
+    .tb-commit { background: rgba(240, 185, 11, 0.25); color: var(--gold-bright); }
+    .tb-warn  { background: rgba(246, 70, 93, 0.22); color: #ff7a8d; }
 
     .t-msg {
       color: #e2e8f0;
@@ -1049,7 +1438,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       font-family: var(--sans);
-      font-size: 11.8px;
+      font-size: 11.5px;
     }
 
     .tape-footer {
@@ -1065,6 +1454,8 @@
 
     /* Bottom Security & Open-Source Bar */
     .cockpit-footer {
+      position: relative;
+      z-index: 5;
       max-width: 1440px;
       width: 100%;
       margin: 0 auto;
@@ -1077,18 +1468,19 @@
     }
 
     .cockpit-footer a {
-      color: var(--gold);
+      color: var(--gold-bright);
       text-decoration: none;
       font-family: var(--mono);
       font-weight: 700;
     }
+    .cockpit-footer a:hover { text-decoration: underline; }
 
     /* Modal */
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(3, 5, 10, 0.8);
-      backdrop-filter: blur(8px);
+      background: rgba(3, 5, 10, 0.82);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1099,12 +1491,12 @@
 
     .modal-card {
       width: 100%;
-      max-width: 700px;
-      background: #0e1422;
+      max-width: 720px;
+      background: linear-gradient(165deg, #111829, #090d18);
       border: 1px solid var(--border-gold);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 20px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 36px rgba(240, 185, 11, 0.14);
     }
 
     .deploy-grid {
@@ -1117,68 +1509,82 @@
     .deploy-box {
       padding: 14px;
       border-radius: 10px;
-      background: rgba(8, 12, 20, 0.9);
+      background: rgba(7, 11, 20, 0.9);
       border: 1px solid var(--border-dim);
     }
 
     .cmd-block {
-      background: #05080f;
-      border: 1px solid var(--border-dim);
+      background: #04070e;
+      border: 1px solid rgba(14, 203, 129, 0.26);
       border-radius: 8px;
       padding: 11px 13px;
       font-family: var(--mono);
       font-size: 11.5px;
-      color: #38f8aa;
-      line-height: 1.6;
+      color: #52ffba;
+      line-height: 1.65;
       overflow-x: auto;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1160px) {
       .cockpit { grid-template-columns: 1fr; }
       .bottom-split { grid-template-columns: 1fr; }
       .kpi-ribbon { grid-template-columns: repeat(3, 1fr); }
       .pipeline-strip { grid-template-columns: 1fr 1fr; }
+      .pipe-node::after { display: none; }
+      .hud-badges { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- 3D Spatial Perspective Grid & Holographic Particles Canvas -->
+  <canvas id="bg3dCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
   <!-- Top HUD Header -->
   <header class="hud-header">
     <div class="brand-cluster">
       <div class="radar-emblem">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#f0b90b" stroke-width="2">
-          <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
-          <circle cx="12" cy="12" r="4" stroke-opacity="0.8"/>
-          <path d="M12 12L18.5 5.5" stroke="#0ecb81" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="16.5" cy="7.5" r="2" fill="#0ecb81" stroke="none"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffd644" stroke-width="2">
+          <circle cx="12" cy="12" r="9" stroke-opacity="0.48"/>
+          <circle cx="12" cy="12" r="4.2" stroke="#00e5ff" stroke-opacity="0.85"/>
+          <path d="M12 12L18.5 5.5" stroke="#3dfca9" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16.5" cy="7.5" r="2.1" fill="#3dfca9" stroke="none"/>
         </svg>
       </div>
       <div class="brand-titles">
         <div class="brand-main">
-          <span class="brand-code">QUANT-SNIPE</span>
+          <span class="brand-code">QUANT-SNIPE 3D</span>
           <span>币安合约跟单空位雷达</span>
         </div>
-        <div class="brand-subline">BINANCE OFFICIAL COPY-TRADING SLOT RADAR · MIT OPEN-SOURCE v2.5</div>
+        <div class="brand-subline">BINANCE OFFICIAL COPY-TRADING HOLO-RADAR · MIT OPEN-SOURCE v3.0</div>
       </div>
       <div class="hud-badges">
         <span class="pill-tag pill-emerald"><span class="live-dot"></span>免费开源 · 免授权码 · 非场外不碰私钥</span>
-        <span class="pill-tag pill-cyan" id="engineBadge">ENGINE: WEB RADAR + DRILL</span>
+        <span class="pill-tag pill-cyan" id="engineBadge">ENGINE: WEB HOLO-RADAR</span>
+        <button class="pill-tag pill-toggle" id="btnToggle3D" type="button" title="切换 3D 视差倾斜与全息轨道动效">3D FX: ON</button>
       </div>
     </div>
 
     <div class="hud-actions">
       <button class="btn btn-gold" id="btnDemoSnipe" title="模拟带单员从 600/600 掉到 599/600 时捕获空位并自动填单提交">⚡ 模拟有人退出 (空位演练)</button>
       <button class="btn btn-glass" id="btnDeployModal">📦 本地挂载脚本 / 插件</button>
-      <a class="btn btn-glass" href="https://github.com/superjiangs/binance-copy-helper" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+      <a class="btn btn-glass" href="https://github.com/superByteDance/binance-copy-helper" target="_blank" rel="noopener">GitHub 源码 ↗</a>
     </div>
   </header>
 
-  <!-- Main Quant Cockpit -->
+  <!-- Main 3D Quant Cockpit -->
   <main class="cockpit">
-    <!-- LEFT RAIL: Target Radar + Circular Slot Gauge + Trigger Deck -->
+    <!-- LEFT RAIL: Target Radar + 3D Gyroscopic Slot Gauge + Trigger Deck -->
     <aside class="left-rail">
       <!-- Target Selector -->
-      <section class="panel">
+      <section class="panel" data-tilt="5">
         <div class="panel-head">
           <div class="panel-title"><span class="accent-bar"></span>目标带单员锁定舱</div>
           <span class="panel-sub">BAPI PORTFOLIO TARGET</span>
@@ -1192,22 +1598,21 @@
               value="https://www.binance.com/zh-CN/copy-trading/lead-details/5108371059752839168?timeRange=30D"
               placeholder="粘贴币安带单员链接或 19 位 portfolioId"
             />
-            <button class="btn btn-glass" id="btnReadTrader" style="border-color:var(--border-gold);color:var(--gold);">锁定标的</button>
+            <button class="btn btn-glass" id="btnReadTrader" style="border-color:var(--border-gold);color:var(--gold-bright);">锁定标的</button>
           </div>
           <div class="preset-strip">
-            <span style="font-size:11px;color:var(--text-muted);">满员标的秒切:</span>
             <button class="preset-btn active" data-preset="liuyuan">鎏渊 · 600/600</button>
-            <button class="preset-btn" data-preset="alphawhale">鲸落量化 · 1000/1000</button>
-            <button class="preset-btn" data-preset="steadyarb">稳健套利 · 500/500</button>
+            <button class="preset-btn" data-preset="alphawhale">鲸落 · 1000/1000</button>
+            <button class="preset-btn" data-preset="steadyarb">套利 · 500/500</button>
           </div>
         </div>
       </section>
 
-      <!-- Tactical Slot Radar & Trader Alpha -->
-      <section class="panel" style="flex:1;display:flex;flex-direction:column;">
+      <!-- 3D Gyroscopic Slot Radar & Trader Alpha -->
+      <section class="panel" data-tilt="4.5" style="flex:1;display:flex;flex-direction:column;">
         <div class="panel-head">
-          <div class="panel-title"><span class="accent-bar"></span>席位压力雷达 &amp; 带单 Alpha</div>
-          <button class="ghost-link" id="btnOpenBinance" style="font-size:11px;">打开币安官方页 ↗</button>
+          <div class="panel-title"><span class="accent-bar"></span>3D 席位压力陀螺仪 &amp; 带单 Alpha</div>
+          <button class="ghost-link" id="btnOpenBinance" style="font-size:11px;">币安官方页 ↗</button>
         </div>
 
         <div class="radar-body">
@@ -1228,9 +1633,13 @@
             </div>
           </div>
 
-          <!-- Radial SVG Capacity Ring + 4 Alpha Rows -->
+          <!-- 3D Multi-Axis Gyroscopic Capacity Ring + 4 Alpha Rows -->
           <div class="gauge-stage" id="gaugeStage">
             <div class="ring-box">
+              <div class="gyro-orbit gyro-orbit-1"></div>
+              <div class="gyro-orbit gyro-orbit-2"></div>
+              <div class="gyro-orbit gyro-orbit-3"></div>
+              <div class="shockwave-ring"></div>
               <div class="radar-sweep" id="radarSweep"></div>
               <svg class="ring-svg" viewBox="0 0 160 160">
                 <circle class="ring-ticks" cx="80" cy="80" r="71" />
@@ -1259,7 +1668,7 @@
               </div>
               <div class="alpha-row">
                 <span>跟单累计净利</span>
-                <strong id="metricPnl" style="color:var(--emerald)">+$1,328,352</strong>
+                <strong id="metricPnl" style="color:var(--emerald-bright)">+$1,328,352</strong>
               </div>
               <div class="alpha-row">
                 <span>分润 / 夏普</span>
@@ -1267,15 +1676,15 @@
               </div>
               <div class="alpha-row">
                 <span>最低跟单门槛</span>
-                <strong id="minCopyDisplay" style="color:var(--gold)">200 USDT</strong>
+                <strong id="minCopyDisplay" style="color:var(--gold-bright)">200 USDT</strong>
               </div>
             </div>
           </div>
 
-          <!-- 20-Segment Slot Array Pressure Bar -->
+          <!-- 20-Segment 3D Beveled LED Pressure Array -->
           <div class="saturation-meter">
             <div class="sat-head">
-              <span>席位阵列饱和度 (SLOT PRESSURE ARRAY)</span>
+              <span>席位阵列饱和度 (3D LED SLOT ARRAY)</span>
               <strong id="satPctText" style="font-family:var(--mono);color:var(--crimson);">100.0% LOCKED</strong>
             </div>
             <div class="sat-segments" id="satSegments"></div>
@@ -1286,7 +1695,7 @@
             <div class="status-strip">
               <div class="status-left">
                 <span class="state-orb" id="stateOrb"></span>
-                <span id="statusText">雷达待命 · 当前满员锁定</span>
+                <span id="statusText">全息雷达待命 · 当前满员锁定</span>
               </div>
               <span id="pingTag" style="font-family:var(--mono);font-size:11px;color:var(--cyan);">BAPI 34ms</span>
             </div>
@@ -1298,27 +1707,27 @@
 
             <div class="aux-links">
               <button class="ghost-link" id="btnDryRunCheck">🔍 预填参数干跑核验 (只填表·不提交)</button>
-              <button class="ghost-link" id="btnTestSound" style="color:var(--gold)">🔔 试听空位警报</button>
+              <button class="ghost-link" id="btnTestSound" style="color:var(--gold-bright)">🔔 试听空位警报</button>
             </div>
           </div>
         </div>
       </section>
     </aside>
 
-    <!-- RIGHT MAIN DECK: Oscilloscope Waveform + 5-Node Pipeline + Strategy & Stream -->
+    <!-- RIGHT MAIN DECK: 3D Extruded Oscilloscope + 5-Node Pipeline + Strategy & Stream -->
     <section class="right-deck">
-      <!-- Real-Time Slot Pressure & Latency Waveform -->
-      <div class="panel">
+      <!-- Real-Time Slot Pressure & 3D Latency Spectrum -->
+      <div class="panel" data-tilt="3.2">
         <div class="panel-head">
-          <div class="panel-title"><span class="accent-bar"></span>实时席位占用波形 &amp; BAPI 毫秒级延迟谱</div>
-          <span class="panel-sub" id="oscSubStatus">CHANNEL: FUTURES COPY-TRADE LEAD DETAIL · LIVE TELEMETRY</span>
+          <div class="panel-title"><span class="accent-bar"></span>实时席位占用波形 &amp; 3D BAPI 毫秒级延迟柱谱</div>
+          <span class="panel-sub" id="oscSubStatus">CHANNEL: FUTURES COPY-TRADE LEAD DETAIL · LIVE 3D TELEMETRY</span>
         </div>
 
         <div class="chart-panel-body">
           <div class="kpi-ribbon">
             <div class="kpi-box"><span>高频探针轮询</span><strong id="kpiChecks">0</strong></div>
-            <div class="kpi-box"><span>空位异动捕获</span><strong id="kpiFound" style="color:var(--emerald)">0</strong></div>
-            <div class="kpi-box"><span>极速提交触发</span><strong id="kpiSubmits" style="color:var(--gold)">0</strong></div>
+            <div class="kpi-box"><span>空位异动捕获</span><strong id="kpiFound" style="color:var(--emerald-bright)">0</strong></div>
+            <div class="kpi-box"><span>极速提交触发</span><strong id="kpiSubmits" style="color:var(--gold-bright)">0</strong></div>
             <div class="kpi-box"><span>最近接口耗时</span><strong id="kpiLatency" style="color:var(--cyan)">34 ms</strong></div>
             <div class="kpi-box"><span>扫描吞吐频率</span><strong id="kpiSpeed">2.5 Hz</strong></div>
             <div class="kpi-box"><span>持续值守时长</span><strong id="kpiUptime">00:00:00</strong></div>
@@ -1327,8 +1736,8 @@
           <div class="canvas-frame">
             <div class="chart-legend">
               <span class="leg-item"><span class="leg-swatch" style="background:#f6465d"></span>满员封顶线 (MAX)</span>
-              <span class="leg-item"><span class="leg-swatch" style="background:#0ecb81"></span>实时在跟席位曲线</span>
-              <span class="leg-item"><span class="leg-swatch" style="background:#00e5ff"></span>BAPI 响应延迟柱 (ms)</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:#3dfca9"></span>实时在跟席位曲线</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:#00e5ff"></span>3D BAPI 延迟柱 (ms)</span>
             </div>
             <canvas id="waveformCanvas"></canvas>
           </div>
@@ -1364,10 +1773,10 @@
         </div>
       </div>
 
-      <!-- Bottom Split: Dark Quant Order Form + HFT Live Execution Tape -->
+      <!-- Bottom Split: Tactical Order Form + HFT Live Execution Stream -->
       <div class="bottom-split">
         <!-- Module A: Tactical Copy Parameters -->
-        <div class="panel">
+        <div class="panel" data-tilt="4">
           <div class="panel-head">
             <div class="panel-title"><span class="accent-bar"></span>战术跟单参数预设舱</div>
             <span class="panel-sub">100% 映射币安官方弹窗</span>
@@ -1382,7 +1791,7 @@
               <div>
                 <div class="field-lbl">
                   <span id="amountFieldLabel">投入跟单金额</span>
-                  <span id="minAmountHint" style="color:var(--gold);font-family:var(--mono);">门槛 ≥ 200U</span>
+                  <span id="minAmountHint" style="color:var(--gold-bright);font-family:var(--mono);">门槛 ≥ 200U</span>
                 </div>
                 <div class="input-group">
                   <input id="copyAmountInput" class="dark-input mono" type="number" min="10" step="10" value="200" style="padding-right:46px;" />
@@ -1447,16 +1856,16 @@
         </div>
 
         <!-- Module B: HFT Live Execution Stream -->
-        <div class="panel">
+        <div class="panel" data-tilt="4">
           <div class="panel-head">
-            <div class="panel-title"><span class="accent-bar" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>实时指令流终端 (EXECUTION STREAM)</div>
+            <div class="panel-title"><span class="accent-bar" style="background:linear-gradient(180deg,#5df2ff,#00e5ff);box-shadow:0 0 10px var(--cyan);"></span>实时指令流终端 (EXECUTION STREAM)</div>
             <button class="ghost-link" id="btnClearLog" style="font-size:11px;color:var(--text-muted);">清空流</button>
           </div>
           <div class="tape-body">
             <div class="tape-list" id="logContainer"></div>
             <div class="tape-footer">
               <span id="httpStatusFooter">HTTP 200 · bapi/futures/v1/copy-trade/detail</span>
-              <span style="color:var(--emerald)">LOCAL-ONLY · ZERO SECRET</span>
+              <span style="color:var(--emerald-bright)">LOCAL-ONLY · ZERO SECRET</span>
             </div>
           </div>
         </div>
@@ -1466,14 +1875,14 @@
 
   <footer class="cockpit-footer">
     <span>🔒 边界声明：本开源工具仅辅助监控并申请币安官方跟单席位，不做场外带单、不替你自动开平仓交易、不触碰私钥与 API Secret。</span>
-    <span>OPEN-SOURCE REPO: <a href="https://github.com/superjiangs/binance-copy-helper" target="_blank" rel="noopener">github.com/superjiangs/binance-copy-helper</a></span>
+    <span>OPEN-SOURCE REPO: <a href="https://github.com/superByteDance/binance-copy-helper" target="_blank" rel="noopener">github.com/superByteDance/binance-copy-helper</a></span>
   </footer>
 
-  <!-- Modal: Local Runner Installation & Dry-Run Inspector -->
+  <!-- Modal: Local Runner Installation -->
   <div class="modal-mask" id="installModal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 id="modalTitle" style="font-size:16px;color:var(--gold);">📦 部署本地同源抢位脚本（永久免费 · 源码全透明）</h3>
+        <h3 id="modalTitle" style="font-size:16px;color:var(--gold-bright);">📦 部署本地同源抢位脚本（永久免费 · 源码全透明）</h3>
         <button class="btn btn-glass" id="btnCloseModal" style="height:28px;padding:0 10px;">关闭 ✕</button>
       </div>
       <div id="modalBody">
@@ -1482,21 +1891,21 @@
         </p>
         <div class="deploy-grid">
           <div class="deploy-box">
-            <div style="font-weight:800;color:var(--emerald);margin-bottom:6px;">方式一｜油猴脚本 / Chrome 扩展（零命令行）</div>
+            <div style="font-weight:800;color:var(--emerald-bright);margin-bottom:6px;">方式一｜油猴脚本 / Chrome 扩展（零命令行）</div>
             <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">直接运行在你自己登录的 <code>binance.com</code> 带单详情页内，同源轮询空位并注入原生弹窗。</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <a class="btn btn-gold" href="./userscript/binance-copy-sniper.user.js" target="_blank" style="height:30px;font-size:12px;">安装油猴脚本 (.user.js)</a>
-              <a class="btn btn-glass" href="https://github.com/superjiangs/binance-copy-helper/tree/main/extension" target="_blank" style="height:30px;font-size:12px;">Chrome 扩展目录</a>
+              <a class="btn btn-glass" href="https://github.com/superByteDance/binance-copy-helper/tree/main/extension" target="_blank" style="height:30px;font-size:12px;">Chrome 扩展目录</a>
             </div>
           </div>
           <div class="deploy-box">
             <div style="font-weight:800;color:var(--cyan);margin-bottom:6px;">方式二｜本地 Playwright 独立雷达客户端</div>
             <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">启动本地 <code>127.0.0.1:17888</code> 终端与独立持久化 Chromium 登录窗口，24h 挂机防休眠。</p>
-            <a class="btn btn-glass" href="https://github.com/superjiangs/binance-copy-helper/tree/main/desktop" target="_blank" style="height:30px;font-size:12px;">查看 Desktop 源码</a>
+            <a class="btn btn-glass" href="https://github.com/superByteDance/binance-copy-helper/tree/main/desktop" target="_blank" style="height:30px;font-size:12px;">查看 Desktop 源码</a>
           </div>
         </div>
         <div class="cmd-block">
-          git clone https://github.com/superjiangs/binance-copy-helper.git<br/>
+          git clone https://github.com/superByteDance/binance-copy-helper.git<br/>
           cd binance-copy-helper/desktop &amp;&amp; npm install &amp;&amp; npm start
         </div>
       </div>
@@ -1563,6 +1972,7 @@
       target: { ...PRESETS.liuyuan },
       running: false,
       localBridge: false,
+      fx3d: true,
       demoDropAt: null,
       checks: 0,
       found: 0,
@@ -1570,20 +1980,193 @@
       startedAt: 0,
       pollTimer: null,
       uptimeTimer: null,
-      history: [] // { cur, max, latency, openEvent }
+      history: [],
+      mouseX: 0.5,
+      mouseY: 0.5,
+      animPhase: 0
     };
 
-    // Seed initial realistic telemetry history so oscilloscope looks alive immediately
+    /* ================================================================
+       3D SPATIAL PERSPECTIVE GRID + HOLOGRAPHIC PARTICLE FIELD ENGINE
+       ================================================================ */
+    const bgCanvas = $("bg3dCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const particles3D = [];
+
+    function initParticles3D() {
+      particles3D.length = 0;
+      const palette = [
+        { r: 240, g: 185, b: 11 }, // Gold
+        { r: 0, g: 229, b: 255 },  // Cyan
+        { r: 14, g: 203, b: 129 }  // Emerald
+      ];
+      for (let i = 0; i < 64; i++) {
+        const c = palette[i % palette.length];
+        particles3D.push({
+          x: (Math.random() - 0.5) * 1800,
+          y: (Math.random() - 0.5) * 950,
+          z: Math.random() * 1100 + 140,
+          vz: 0.45 + Math.random() * 0.85,
+          size: 1.1 + Math.random() * 1.9,
+          c
+        });
+      }
+    }
+
+    function resizeBg3D() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgCanvas.width = window.innerWidth * dpr;
+      bgCanvas.height = window.innerHeight * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function renderBg3D(t) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgCtx.clearRect(0, 0, w, h);
+
+      const camX = (state.mouseX - 0.5) * (state.fx3d ? 70 : 0);
+      const camY = (state.mouseY - 0.5) * (state.fx3d ? 38 : 0);
+      const horizonY = h * 0.54 - camY * 0.45;
+      const vpX = w * 0.5 - camX * 0.6;
+
+      // 1) 3D Receding Tactical Horizon Grid Floor
+      const isOpen = state.target.currentCopyCount < state.target.maxCopyCount;
+      const gridRgb = isOpen ? "14, 203, 129" : "0, 229, 255";
+
+      // Horizon atmospheric glow band
+      const hGrad = bgCtx.createLinearGradient(0, horizonY - 90, 0, horizonY + 130);
+      hGrad.addColorStop(0, "rgba(0,0,0,0)");
+      hGrad.addColorStop(0.48, `rgba(${gridRgb}, 0.075)`);
+      hGrad.addColorStop(1, "rgba(0,0,0,0)");
+      bgCtx.fillStyle = hGrad;
+      bgCtx.fillRect(0, horizonY - 90, w, 220);
+
+      // Perspective depth horizontal lines scrolling forward
+      const speedZ = state.fx3d ? (t * 0.00028) % 1 : 0.25;
+      const numRows = 14;
+      bgCtx.lineWidth = 1;
+      for (let i = 0; i < numRows; i++) {
+        const p = (i + speedZ) / numRows;
+        const depth = Math.pow(p, 2.15);
+        const y = horizonY + depth * (h - horizonY + 40);
+        const alpha = Math.min(0.22, depth * 0.28);
+        bgCtx.strokeStyle = `rgba(${gridRgb}, ${alpha.toFixed(3)})`;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, y);
+        bgCtx.lineTo(w, y);
+        bgCtx.stroke();
+      }
+
+      // Perspective radiating longitudinal rails
+      const numCols = 18;
+      for (let i = -numCols / 2; i <= numCols / 2; i++) {
+        const spreadX = vpX + i * (w / 7.5);
+        const grad = bgCtx.createLinearGradient(vpX, horizonY, spreadX, h);
+        grad.addColorStop(0, `rgba(${gridRgb}, 0.01)`);
+        grad.addColorStop(0.55, `rgba(${gridRgb}, 0.09)`);
+        grad.addColorStop(1, `rgba(${gridRgb}, 0.19)`);
+        bgCtx.strokeStyle = grad;
+        bgCtx.beginPath();
+        bgCtx.moveTo(vpX + i * 16, horizonY);
+        bgCtx.lineTo(spreadX * 1.45 - vpX * 0.45, h + 30);
+        bgCtx.stroke();
+      }
+
+      // 2) 3D Depth-Projected Telemetry Nodes & Subtle Wireframe Links
+      const projected = [];
+      const fov = 560;
+      for (const p of particles3D) {
+        if (state.fx3d) {
+          p.z -= p.vz;
+          if (p.z < 90) {
+            p.z = 1200;
+            p.x = (Math.random() - 0.5) * 1800;
+            p.y = (Math.random() - 0.5) * 950;
+          }
+        }
+        const scale = fov / p.z;
+        const sx = w * 0.5 + (p.x - camX * 2.2) * scale;
+        const sy = h * 0.45 + (p.y - camY * 1.8) * scale;
+        if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) continue;
+        const alpha = Math.min(0.72, (1 - p.z / 1280) * 0.85);
+        const rad = Math.max(0.7, p.size * scale * 1.35);
+        projected.push({ sx, sy, alpha, rad, c: p.c });
+      }
+
+      // Faint 3D constellation edges between nearby particles
+      bgCtx.lineWidth = 0.7;
+      for (let i = 0; i < projected.length; i++) {
+        const a = projected[i];
+        for (let j = i + 1; j < projected.length; j++) {
+          const b = projected[j];
+          const dx = a.sx - b.sx;
+          const dy = a.sy - b.sy;
+          const dist2 = dx * dx + dy * dy;
+          if (dist2 < 16500) {
+            const lineA = (1 - dist2 / 16500) * 0.12 * Math.min(a.alpha, b.alpha);
+            bgCtx.strokeStyle = `rgba(${gridRgb}, ${lineA.toFixed(3)})`;
+            bgCtx.beginPath();
+            bgCtx.moveTo(a.sx, a.sy);
+            bgCtx.lineTo(b.sx, b.sy);
+            bgCtx.stroke();
+          }
+        }
+      }
+
+      // Render glowing nodes
+      for (const pt of projected) {
+        bgCtx.beginPath();
+        bgCtx.arc(pt.sx, pt.sy, pt.rad * 2.4, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(${pt.c.r}, ${pt.c.g}, ${pt.c.b}, ${(pt.alpha * 0.16).toFixed(3)})`;
+        bgCtx.fill();
+
+        bgCtx.beginPath();
+        bgCtx.arc(pt.sx, pt.sy, pt.rad, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(${pt.c.r}, ${pt.c.g}, ${pt.c.b}, ${pt.alpha.toFixed(3)})`;
+        bgCtx.fill();
+      }
+    }
+
+    /* ================================================================
+       INTERACTIVE 3D GLASS TILT + SPECULAR GLARE ON ALL PANELS
+       ================================================================ */
+    function wire3DPanelTilt() {
+      const panels = document.querySelectorAll(".panel[data-tilt]");
+      panels.forEach((panel) => {
+        const maxTilt = Number(panel.dataset.tilt || 4);
+        panel.addEventListener("mousemove", (e) => {
+          if (!state.fx3d) return;
+          const r = panel.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          const ry = (px - 0.5) * maxTilt * 2;
+          const rx = (0.5 - py) * maxTilt * 1.5;
+          panel.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+          panel.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+          panel.style.setProperty("--spot-x", `${(px * 100).toFixed(1)}%`);
+          panel.style.setProperty("--spot-y", `${(py * 100).toFixed(1)}%`);
+        });
+        panel.addEventListener("mouseleave", () => {
+          panel.style.setProperty("--rx", "0deg");
+          panel.style.setProperty("--ry", "0deg");
+        });
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        state.mouseX = e.clientX / Math.max(1, window.innerWidth);
+        state.mouseY = e.clientY / Math.max(1, window.innerHeight);
+      }, { passive: true });
+    }
+
+    /* ================================================================
+       TELEMETRY CORE & 3D ISOMETRIC OSCILLOSCOPE
+       ================================================================ */
     function seedHistory(maxCap) {
       state.history = [];
       const baseLat = [31, 35, 29, 38, 33, 41, 30, 36, 32, 34, 28, 37, 33, 39, 31, 35, 34, 32, 36, 33, 30, 35, 38, 34];
       for (let i = 0; i < baseLat.length; i++) {
-        state.history.push({
-          cur: maxCap,
-          max: maxCap,
-          latency: baseLat[i],
-          openEvent: false
-        });
+        state.history.push({ cur: maxCap, max: maxCap, latency: baseLat[i], openEvent: false });
       }
     }
 
@@ -1600,9 +2183,9 @@
       const box = $("logContainer");
       const row = document.createElement("div");
       row.className = `tape-row ${rowHighlight}`.trim();
-      row.innerHTML = `<span class="t-ts">${nowTime()}</span><span class="t-badge ${badgeCls}">${badge}</span><span class="t-msg">${msg}</span>`;
+      row.innerHTML = `<span class="t-ts">${nowTime()}</span><span class="t-badge ${badgeCls}">${badge}</span><span class="t-msg" title="${msg}">${msg}</span>`;
       box.appendChild(row);
-      while (box.children.length > 200) box.removeChild(box.firstChild);
+      while (box.children.length > 180) box.removeChild(box.firstChild);
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1611,23 +2194,22 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         const ctx = new Ctx();
-        [920, 1240].forEach((freq, i) => {
+        [920, 1280].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "triangle";
           osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + i * 0.16 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.14);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + i * 0.15 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.14);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.16);
-          osc.stop(ctx.currentTime + i * 0.16 + 0.15);
+          osc.start(ctx.currentTime + i * 0.15);
+          osc.stop(ctx.currentTime + i * 0.15 + 0.15);
         });
       } catch (_) {}
     }
 
-    // Draw Mini 90D Equity Sparkline
     function drawSparkline() {
       const canvas = $("sparkCanvas");
       if (!canvas) return;
@@ -1651,41 +2233,45 @@
         if (idx === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
-      ctx.strokeStyle = "#0ecb81";
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#3dfca9";
+      ctx.lineWidth = 1.9;
+      ctx.shadowColor = "rgba(14, 203, 129, 0.7)";
+      ctx.shadowBlur = 6;
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
-      // Soft glow fill
       ctx.lineTo(w - 3, h - 2);
       ctx.lineTo(3, h - 2);
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, "rgba(14, 203, 129, 0.32)");
+      grad.addColorStop(0, "rgba(14, 203, 129, 0.36)");
       grad.addColorStop(1, "rgba(14, 203, 129, 0.0)");
       ctx.fillStyle = grad;
       ctx.fill();
     }
 
-    // Draw Dual-Channel Slot Pressure & Latency Oscilloscope
-    function drawWaveform() {
+    // Draw 3D Extruded Isometric Latency Bars + Glowing Slot Curve + Live Scan Beam
+    function drawWaveform(phase = 0) {
       const canvas = $("waveformCanvas");
       if (!canvas) return;
       const rect = canvas.parentElement.getBoundingClientRect();
       const w = Math.max(480, rect.width || 880);
-      const h = Math.max(160, rect.height || 196);
-      const dpr = window.devicePixelRatio || 2;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      const h = Math.max(170, rect.height || 204);
+      const dpr = Math.min(window.devicePixelRatio || 2, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
 
       const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const padL = 18, padR = 64, padT = 40, padB = 28;
+      const padL = 18, padR = 68, padT = 40, padB = 28;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
-      // Subtle horizontal & vertical quant grid
+      // Subtle holographic quant grid
       ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
@@ -1706,22 +2292,33 @@
       const data = state.history.slice(-30);
       if (!data.length) return;
       const maxCap = state.target.maxCopyCount || 600;
-      const minAxis = maxCap - 3; // Zoomed-in high-sensitivity tactical scale!
+      const minAxis = maxCap - 3;
+
+      // Animated vertical radar scan beam sweeping across oscilloscope
+      if (state.fx3d) {
+        const scanX = padL + ((phase * 0.22) % 1) * plotW;
+        const scanGrad = ctx.createLinearGradient(scanX - 58, 0, scanX + 4, 0);
+        scanGrad.addColorStop(0, "rgba(0, 229, 255, 0)");
+        scanGrad.addColorStop(0.82, "rgba(0, 229, 255, 0.055)");
+        scanGrad.addColorStop(1, "rgba(0, 229, 255, 0.22)");
+        ctx.fillStyle = scanGrad;
+        ctx.fillRect(Math.max(padL, scanX - 58), padT, Math.min(62, scanX - padL + 4), plotH);
+      }
 
       // Right-hand Y-axis labels
       ctx.font = "700 10.5px 'JetBrains Mono', 'SF Mono', monospace";
-      ctx.fillStyle = "#f6465d";
+      ctx.fillStyle = "#ff6b81";
       ctx.fillText(`${maxCap} FULL`, w - padR + 8, padT + 14);
-      ctx.fillStyle = "#0ecb81";
-      ctx.fillText(`${maxCap - 1} OPEN`, w - padR + 8, padT + plotH * 0.52);
-      ctx.fillStyle = "#596780";
-      ctx.fillText(`LATENCY`, w - padR + 8, h - 10);
+      ctx.fillStyle = "#3dfca9";
+      ctx.fillText(`${maxCap - 1} OPEN`, w - padR + 8, padT + plotH * 0.50);
+      ctx.fillStyle = "#60708b";
+      ctx.fillText(`3D LAT`, w - padR + 8, h - 10);
 
       // Dashed Crimson Full-Capacity Ceiling Line
       const ceilingY = padT + 11;
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "rgba(246, 70, 93, 0.62)";
+      ctx.strokeStyle = "rgba(246, 70, 93, 0.65)";
       ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(padL, ceilingY);
@@ -1731,107 +2328,172 @@
 
       const stepX = plotW / Math.max(1, data.length - 1);
 
-      // 1) Bottom BAPI Latency Histogram Bars
+      // 1) 3D Extruded Isometric Latency Prisms (Front + Lit Top Cap + Side Shadow Flank)
+      const baseFloorY = h - padB;
       data.forEach((pt, idx) => {
         const x = padL + idx * stepX;
-        const barH = Math.min(38, Math.max(8, (pt.latency / 70) * 36));
-        const barW = Math.max(5, Math.min(13, stepX * 0.44));
-        ctx.fillStyle = pt.openEvent ? "rgba(14, 203, 129, 0.65)" : "rgba(0, 229, 255, 0.24)";
-        ctx.fillRect(x - barW / 2, h - padB - barH, barW, barH);
+        const barH = Math.min(44, Math.max(10, (pt.latency / 68) * 40));
+        const barW = Math.max(6, Math.min(13, stepX * 0.44));
+        const bx = x - barW / 2;
+        const by = baseFloorY - barH;
+        const dx3d = 4.2;
+        const dy3d = -3.4;
+
+        // Soft floor reflection
+        const refGrad = ctx.createLinearGradient(0, baseFloorY, 0, baseFloorY + 12);
+        refGrad.addColorStop(0, pt.openEvent ? "rgba(14, 203, 129, 0.32)" : "rgba(0, 229, 255, 0.14)");
+        refGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = refGrad;
+        ctx.fillRect(bx, baseFloorY, barW, 11);
+
+        // Front lit face
+        const faceGrad = ctx.createLinearGradient(0, by, 0, baseFloorY);
+        if (pt.openEvent) {
+          faceGrad.addColorStop(0, "rgba(61, 252, 169, 0.92)");
+          faceGrad.addColorStop(1, "rgba(14, 203, 129, 0.25)");
+        } else {
+          faceGrad.addColorStop(0, "rgba(0, 229, 255, 0.44)");
+          faceGrad.addColorStop(1, "rgba(0, 229, 255, 0.08)");
+        }
+        ctx.fillStyle = faceGrad;
+        ctx.fillRect(bx, by, barW, barH);
+
+        // 3D Right side bevel flank
+        ctx.beginPath();
+        ctx.moveTo(bx + barW, by);
+        ctx.lineTo(bx + barW + dx3d, by + dy3d);
+        ctx.lineTo(bx + barW + dx3d, baseFloorY + dy3d);
+        ctx.lineTo(bx + barW, baseFloorY);
+        ctx.closePath();
+        ctx.fillStyle = pt.openEvent ? "rgba(9, 155, 98, 0.65)" : "rgba(0, 145, 180, 0.22)";
+        ctx.fill();
+
+        // 3D Glowing top parallelogram cap
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + dx3d, by + dy3d);
+        ctx.lineTo(bx + barW + dx3d, by + dy3d);
+        ctx.lineTo(bx + barW, by);
+        ctx.closePath();
+        ctx.fillStyle = pt.openEvent ? "#88ffd0" : "rgba(105, 240, 255, 0.72)";
+        ctx.fill();
       });
 
       // 2) Occupancy Curve Coordinates
       const coords = data.map((pt, idx) => {
         const x = padL + idx * stepX;
         const clamped = Math.max(minAxis, Math.min(maxCap, pt.cur));
-        const ratio = (maxCap - clamped) / (maxCap - minAxis); // 0 at full, 0.33 at -1
-        const y = ceilingY + ratio * (plotH * 0.95);
+        const ratio = (maxCap - clamped) / (maxCap - minAxis);
+        const y = ceilingY + ratio * (plotH * 0.94);
         return { x, y, pt };
       });
 
-      // Area gradient under curve
+      // Luminous area under curve
       const hasOpen = coords.some((c) => c.pt.cur < maxCap);
       ctx.beginPath();
       coords.forEach((c, i) => (i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y)));
-      ctx.lineTo(coords[coords.length - 1].x, h - padB);
-      ctx.lineTo(coords[0].x, h - padB);
+      ctx.lineTo(coords[coords.length - 1].x, baseFloorY);
+      ctx.lineTo(coords[0].x, baseFloorY);
       ctx.closePath();
-      const areaGrad = ctx.createLinearGradient(0, padT, 0, h - padB);
+      const areaGrad = ctx.createLinearGradient(0, padT, 0, baseFloorY);
       if (hasOpen) {
-        areaGrad.addColorStop(0, "rgba(14, 203, 129, 0.24)");
+        areaGrad.addColorStop(0, "rgba(14, 203, 129, 0.28)");
+        areaGrad.addColorStop(0.65, "rgba(14, 203, 129, 0.05)");
         areaGrad.addColorStop(1, "rgba(14, 203, 129, 0.0)");
       } else {
-        areaGrad.addColorStop(0, "rgba(246, 70, 93, 0.16)");
+        areaGrad.addColorStop(0, "rgba(246, 70, 93, 0.18)");
         areaGrad.addColorStop(1, "rgba(246, 70, 93, 0.0)");
       }
       ctx.fillStyle = areaGrad;
       ctx.fill();
 
-      // Main glowing occupancy waveform line
+      // Main neon-bloomed occupancy waveform line
+      ctx.save();
       ctx.beginPath();
       coords.forEach((c, i) => (i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y)));
-      ctx.strokeStyle = hasOpen ? "#0ecb81" : "#f6465d";
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = hasOpen ? "#3dfca9" : "#ff556d";
+      ctx.lineWidth = 2.6;
+      ctx.shadowColor = hasOpen ? "rgba(14, 203, 129, 0.85)" : "rgba(246, 70, 93, 0.7)";
+      ctx.shadowBlur = 10;
       ctx.stroke();
+      ctx.restore();
 
-      // Highlight open-slot drop point with vertical laser & HUD callout
+      // Highlight open-slot drop point with 3D sonar pulse + floating glass HUD callout
       coords.forEach((c) => {
         if (c.pt.openEvent) {
           ctx.save();
-          ctx.strokeStyle = "rgba(14, 203, 129, 0.75)";
+          ctx.strokeStyle = "rgba(61, 252, 169, 0.78)";
           ctx.setLineDash([3, 3]);
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(c.x, padT + 2);
-          ctx.lineTo(c.x, h - padB);
+          ctx.lineTo(c.x, baseFloorY);
           ctx.stroke();
           ctx.restore();
 
-          // Glowing outer halo + core dot
+          // Animated dual sonar pulse rings
+          const pulseA = 7 + ((phase * 14) % 16);
+          const pulseAlpha = Math.max(0, 0.65 - (pulseA - 7) / 24);
           ctx.beginPath();
-          ctx.arc(c.x, c.y, 8, 0, Math.PI * 2);
+          ctx.arc(c.x, c.y, pulseA, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(61, 252, 169, ${pulseAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 9, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(14, 203, 129, 0.28)";
           ctx.fill();
 
           ctx.beginPath();
-          ctx.arc(c.x, c.y, 4.2, 0, Math.PI * 2);
-          ctx.fillStyle = "#0ecb81";
+          ctx.arc(c.x, c.y, 4.4, 0, Math.PI * 2);
+          ctx.fillStyle = "#52ffba";
           ctx.fill();
 
-          // Tactical callout pill
+          // 3D Glass HUD Callout Badge
           const label = `⚡ SLOT OPEN: ${c.pt.cur}/${c.pt.max} · ${c.pt.latency}ms ➔ COMMIT ✓`;
           ctx.font = "800 11px 'JetBrains Mono', -apple-system, sans-serif";
-          const tw = ctx.measureText(label).width + 18;
+          const tw = ctx.measureText(label).width + 20;
           const bx = Math.max(padL + 6, Math.min(c.x - tw + 14, w - padR - tw - 6));
-          const by = c.y + 14;
+          const by = c.y + 13;
 
-          ctx.fillStyle = "rgba(7, 29, 22, 0.94)";
-          ctx.strokeStyle = "#0ecb81";
-          ctx.lineWidth = 1.2;
+          ctx.save();
+          ctx.shadowColor = "rgba(14, 203, 129, 0.38)";
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = "rgba(5, 28, 21, 0.94)";
+          ctx.strokeStyle = "#3dfca9";
+          ctx.lineWidth = 1.25;
           ctx.beginPath();
-          ctx.roundRect(bx, by, tw, 24, 6);
+          ctx.roundRect(bx, by, tw, 25, 7);
           ctx.fill();
           ctx.stroke();
+          ctx.restore();
 
-          ctx.fillStyle = "#38f8aa";
-          ctx.fillText(label, bx + 9, by + 16);
+          ctx.fillStyle = "#62ffbe";
+          ctx.fillText(label, bx + 10, by + 16.5);
         }
       });
 
-      // Latest beacon dot
+      // Latest live beacon dot with pulsing aura
       const last = coords[coords.length - 1];
+      const beaconR = 6 + Math.sin(phase * 3.5) * 2;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, beaconR, 0, Math.PI * 2);
+      ctx.fillStyle = last.pt.cur < maxCap ? "rgba(61, 252, 169, 0.3)" : "rgba(240, 185, 11, 0.28)";
+      ctx.fill();
+
       ctx.beginPath();
       ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = last.pt.cur < maxCap ? "#0ecb81" : "#f0b90b";
+      ctx.fillStyle = last.pt.cur < maxCap ? "#52ffba" : "#ffd644";
       ctx.fill();
     }
 
+    // Sequential neon cascade for 5-stage pipeline
     function setPipelineStage(sniped = false, latencyMs = 34) {
       const stages = [1, 2, 3, 4, 5];
       if (!sniped) {
         stages.forEach((n) => {
-          const el = $(`pipe${n}`);
-          el.className = n === 1 ? "pipe-node active-probe" : "pipe-node";
+          $(`pipe${n}`).className = n === 1 ? "pipe-node active-probe" : "pipe-node";
         });
         $("pipe1Time").textContent = state.running ? "POLLING" : "READY";
         $("pipe2Time").textContent = "WAIT";
@@ -1843,8 +2505,10 @@
 
       const times = [`${latencyMs}ms`, "+2ms", "+6ms", "+14ms", "+21ms ✓"];
       stages.forEach((n, idx) => {
-        $(`pipe${n}`).className = "pipe-node done-step";
-        $(`pipe${n}Time`).textContent = times[idx];
+        setTimeout(() => {
+          $(`pipe${n}`).className = "pipe-node done-step";
+          $(`pipe${n}Time`).textContent = times[idx];
+        }, idx * 70);
       });
     }
 
@@ -1866,7 +2530,6 @@
 
       const openSlots = Math.max(0, t.maxCopyCount - t.currentCopyCount);
       const stage = $("gaugeStage");
-      // Make single-slot drop visually unmistakable on the radial arc (~88% fill vs 100%)
       const visualRatio = openSlots > 0 ? Math.min(0.88, t.currentCopyCount / t.maxCopyCount) : 1;
       $("ringProgressCircle").style.strokeDashoffset = String(RING_CIRCUM * (1 - visualRatio));
 
@@ -1874,7 +2537,7 @@
         stage.classList.add("open-mode");
         $("slotDiffBadge").textContent = `⚡ 空出 ${openSlots} 席 · 已捕获`;
         $("satPctText").textContent = `${((t.currentCopyCount / t.maxCopyCount) * 100).toFixed(2)}% · 1 SLOT OPEN`;
-        $("satPctText").style.color = "var(--emerald)";
+        $("satPctText").style.color = "var(--emerald-bright)";
       } else {
         stage.classList.remove("open-mode");
         $("slotDiffBadge").textContent = "FULL · 0 空位";
@@ -1893,7 +2556,7 @@
       }
 
       drawSparkline();
-      drawWaveform();
+      drawWaveform(state.animPhase);
     }
 
     function extractPortfolioId(raw) {
@@ -1928,11 +2591,7 @@
       const latency = Math.floor(29 + Math.random() * 14);
       if (hit) return { data: { ...hit }, latency, live: false };
       return {
-        data: {
-          ...PRESETS.liuyuan,
-          leadPortfolioId: portfolioId,
-          nickname: `带单员_${portfolioId.slice(-4)}`
-        },
+        data: { ...PRESETS.liuyuan, leadPortfolioId: portfolioId, nickname: `带单员_${portfolioId.slice(-4)}` },
         latency,
         live: false
       };
@@ -1940,7 +2599,7 @@
 
     async function readTrader(silent = false) {
       const pid = extractPortfolioId($("leadUrlInput").value);
-      if (!silent) appendTape("TARGET", `正在读取币安带单项目 #${pid} 容量与门槛...`, "tb-probe");
+      if (!silent) appendTape("TARGET", `读取币安带单 #${pid.slice(-6)} 容量与门槛...`, "tb-probe");
       const res = await fetchPortfolioDetail(pid);
       const d = res.data;
       const maxCap = Number(d.finalEffectiveMaxCopyCount || d.maxCopyCount || 600);
@@ -1963,7 +2622,7 @@
       $("pingTag").textContent = `BAPI ${res.latency}ms`;
       $("kpiLatency").textContent = `${res.latency} ms`;
       renderTargetUI();
-      appendTape("LOCKED", `已锁定「${state.target.nickname}」｜席位 ${curCap}/${maxCap}｜门槛 ${state.target.fixedRadioMinCopyUsd}U (${res.latency}ms)`, "tb-ready");
+      appendTape("LOCKED", `锁定「${state.target.nickname}」｜${curCap}/${maxCap}｜门槛 ${state.target.fixedRadioMinCopyUsd}U (${res.latency}ms)`, "tb-ready");
     }
 
     async function pollTick() {
@@ -1972,7 +2631,7 @@
 
       let cur = state.target.maxCopyCount;
       let max = state.target.maxCopyCount;
-      let latency = Math.floor(29 + Math.random() * 15);
+      let latency = Math.floor(29 + Math.random() * 14);
 
       if (state.demoDropAt && state.checks >= state.demoDropAt) {
         cur = max - 1;
@@ -2007,10 +2666,10 @@
 
         const modeTxt = state.copyMode === "FIXED_RATIO" ? "定比" : "定额";
         const amt = $("copyAmountInput").value || "200";
-        const sl = $("stopLossInput").value ? `${$("stopLossInput").value}${$("stopLossUnit").value}` : "默认(0)";
+        const sl = $("stopLossInput").value ? `${$("stopLossInput").value}${$("stopLossUnit").value}` : "默认";
         const runMode = $("runModeSelect").value;
 
-        appendTape("SLOT -1", `捕获空位！${state.target.nickname} 席位 600→${cur} (耗时 ${latency}ms)`, "tb-open", "highlight-open");
+        appendTape("SLOT -1", `捕获空位！${state.target.nickname} ${max}→${cur} (延迟 ${latency}ms)`, "tb-open", "highlight-open");
 
         state.submits += 1;
         $("kpiSubmits").textContent = String(state.submits);
@@ -2018,7 +2677,7 @@
         if (runMode === "DRY_RUN") {
           appendTape("PREFILL", `已填妥官方弹窗 (${modeTxt} ${amt}U｜止损 ${sl}) 待手动确认`, "tb-commit", "highlight-commit");
         } else {
-          appendTape("COMMIT ✓", `已自动填表并触发跟单申请 (${modeTxt} ${amt}U｜止损 ${sl})`, "tb-commit", "highlight-commit");
+          appendTape("COMMIT ✓", `自动填表并触发官方跟单 (${modeTxt} ${amt}U｜止损 ${sl})`, "tb-commit", "highlight-commit");
         }
 
         stopMonitoring(true);
@@ -2026,7 +2685,7 @@
       }
 
       if (state.checks === 1 || state.checks % 3 === 0) {
-        appendTape("PROBE", `轮询 #${state.checks}｜${state.target.nickname} 仍满员 (${cur}/${max})｜${latency}ms`, "tb-probe");
+        appendTape("PROBE", `轮询 #${state.checks}｜${state.target.nickname} 满员 (${cur}/${max})｜${latency}ms`, "tb-probe");
       }
 
       const waitMs = Math.max(150, Number($("intervalInput").value) || 400);
@@ -2038,7 +2697,7 @@
       const minReq = state.copyMode === "FIXED_RATIO" ? state.target.fixedRadioMinCopyUsd : state.target.fixedAmountMinCopyUsd;
       const amt = Number($("copyAmountInput").value || 0);
       if (amt < minReq) {
-        appendTape("REJECT", `跟单金额 ${amt}U 低于带单员最低门槛 ${minReq}U，已拦截`, "tb-warn");
+        appendTape("REJECT", `金额 ${amt}U 低于最低门槛 ${minReq}U，已拦截`, "tb-warn");
         return;
       }
       if (!$("agreeCheckbox").checked) {
@@ -2046,7 +2705,6 @@
         return;
       }
 
-      // Reset to full before starting a new demo drill
       state.target.currentCopyCount = state.target.maxCopyCount;
       seedHistory(state.target.maxCopyCount);
       setPipelineStage(false);
@@ -2060,13 +2718,13 @@
       $("btnStop").disabled = false;
       $("radarSweep").classList.add("spinning");
       $("stateOrb").className = "state-orb running";
-      $("statusText").textContent = isDemo ? "实景演练中 · 正在高频扫描席位缺口..." : "24H 猎手运行中 · 实时监听空位...";
+      $("statusText").textContent = isDemo ? "3D 实景演练中 · 高频扫描席位缺口..." : "24H 猎手运行中 · 实时监听空位...";
       $("pipe1Time").textContent = "ACTIVE";
 
       if (isDemo) {
-        appendTape("DRILL", "启动空位演练：前 4 帧满员 (600/600)，第 5 帧模拟释放 1 席", "tb-ready");
+        appendTape("DRILL", `空位演练：前 4 帧满员，第 5 帧模拟释放 1 席`, "tb-ready");
       } else {
-        appendTape("START", `启动 24H 空位雷达｜间隔 ${$("intervalInput").value}ms｜目标 ${state.target.nickname}`, "tb-probe");
+        appendTape("START", `启动 24H 空位雷达｜间隔 ${$("intervalInput").value}ms｜${state.target.nickname}`, "tb-probe");
       }
 
       state.uptimeTimer = setInterval(() => {
@@ -2099,6 +2757,14 @@
       }
     }
 
+    // Master 60fps 3D Animation Loop
+    function animationLoop(ts) {
+      state.animPhase = ts * 0.001;
+      renderBg3D(ts);
+      drawWaveform(state.animPhase);
+      requestAnimationFrame(animationLoop);
+    }
+
     // Wire UI Events
     ["tabFixedRatio", "tabFixedAmount"].forEach((id) => {
       $(id).addEventListener("click", () => {
@@ -2129,9 +2795,16 @@
           seedHistory(p.maxCopyCount);
           setPipelineStage(false);
           renderTargetUI();
-          appendTape("SWITCH", `已切换锁定标的「${p.nickname}」｜当前 ${p.currentCopyCount}/${p.maxCopyCount}`, "tb-ready");
+          appendTape("SWITCH", `切换锁定「${p.nickname}」｜当前 ${p.currentCopyCount}/${p.maxCopyCount}`, "tb-ready");
         }
       });
+    });
+
+    $("btnToggle3D").addEventListener("click", () => {
+      state.fx3d = !state.fx3d;
+      document.body.classList.toggle("no-3d", !state.fx3d);
+      $("btnToggle3D").classList.toggle("off", !state.fx3d);
+      $("btnToggle3D").textContent = state.fx3d ? "3D FX: ON" : "3D FX: OFF";
     });
 
     $("btnReadTrader").addEventListener("click", () => readTrader(false));
@@ -2159,8 +2832,8 @@
       appendTape(
         amt >= minReq ? "DRY-RUN" : "WARN",
         amt >= minReq
-          ? `干跑校验通过：${state.copyMode === "FIXED_RATIO" ? "定比" : "定额"} ${amt}U ≥ 门槛 ${minReq}U（不发真实订单）`
-          : `干跑拦截：当前 ${amt}U 低于最低跟单要求 ${minReq}U`,
+          ? `干跑通过：${state.copyMode === "FIXED_RATIO" ? "定比" : "定额"} ${amt}U ≥ 门槛 ${minReq}U（不发单）`
+          : `干跑拦截：当前 ${amt}U 低于最低门槛 ${minReq}U`,
         amt >= minReq ? "tb-commit" : "tb-warn"
       );
     });
@@ -2171,10 +2844,17 @@
       if (e.target === $("installModal")) $("installModal").classList.remove("show");
     });
 
-    window.addEventListener("resize", () => drawWaveform());
+    window.addEventListener("resize", () => {
+      resizeBg3D();
+      drawWaveform(state.animPhase);
+    });
 
     // Boot
     (async function init() {
+      initParticles3D();
+      resizeBg3D();
+      wire3DPanelTilt();
+
       try {
         const r = await fetch("http://127.0.0.1:17888/api/ping", { mode: "cors" });
         if (r.ok) {
@@ -2185,10 +2865,11 @@
 
       seedHistory(state.target.maxCopyCount);
       renderTargetUI();
-      appendTape("BOOT", "QUANT-SNIPE 雷达就绪｜非场外 · 不代客交易 · 零私钥", "tb-ready");
-      appendTape("LOCKED", "已锁定「鎏渊」(#5108371059752839168)｜当前 600/600 满员", "tb-probe");
+      appendTape("BOOT", "QUANT-SNIPE 3D 雷达就绪｜非场外 · 零私钥", "tb-ready");
+      appendTape("LOCKED", "锁定「鎏渊」(#...839168)｜600/600 满员待命", "tb-probe");
 
-      // Support ?demo=1 auto-drill for instant preview / screenshot verification
+      requestAnimationFrame(animationLoop);
+
       if (location.search.includes("demo=1")) {
         setTimeout(() => startMonitoring(true), 220);
       }

@@ -1,7 +1,7 @@
 # ⚡ 币安跟单助手 (Binance Copy-Trading Slot Sniper · Open-Source v2.0)
 
 > **永久免费开源 · 零授权码 · 100% 源码透明可审计**  
-> 🌐 **在线可视化工作台 & 实机抢位演练**：[https://superjiangs.github.io/binance-copy-helper/](https://superjiangs.github.io/binance-copy-helper/)
+> 🌐 **在线可视化工作台 & 实机抢位演练**：[https://superbytedance.github.io/binance-copy-helper/](https://superbytedance.github.io/binance-copy-helper/)
 
 外面卖几百 U 年费、还得绑机器授权码的「币安合约跟单抢位助手」，本质只是轮询币安公开带单详情接口并在空出名额时自动填写官方跟单弹窗。**闭源 `.exe` 接管你已登录的交易所浏览器风险极高——所以我们直接把它 100% 免费开源出来，每一行代码公开透明可审计。**
 
@@ -22,7 +22,7 @@
 
 ### 方式一：在线可视化工作台 & 抢位全流程演练（免安装秒开）
 直接访问 GitHub Pages 在线版：  
-👉 **[https://superjiangs.github.io/binance-copy-helper/](https://superjiangs.github.io/binance-copy-helper/)**
+👉 **[https://superbytedance.github.io/binance-copy-helper/](https://superbytedance.github.io/binance-copy-helper/)**
 - 可直接粘贴任意币安带单员主页链接或 `portfolioId` 读取容量与门槛；
 - 点击右上角 **「⚡ 模拟空位释放演练」** 可直观体验从 `600/600` 满员轮询到 `599/600` 空位释放、毫秒校验并提交的完整链路。
 
@@ -35,7 +35,7 @@
 适合需要长时间独立窗口挂机蹲守顶流满员带单员的用户：
 
 ```bash
-git clone https://github.com/superjiangs/binance-copy-helper.git
+git clone https://github.com/superByteDance/binance-copy-helper.git
 cd binance-copy-helper/desktop
 npm install
 npx playwright install chromium
