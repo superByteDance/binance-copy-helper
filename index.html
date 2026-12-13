@@ -148,9 +148,10 @@
       align-items: center;
       gap: 8px;
       font-weight: 800;
-      font-size: 15.5px;
+      font-size: 15px;
       letter-spacing: 0.3px;
       color: #ffffff;
+      white-space: nowrap;
     }
 
     .brand-code {
@@ -359,23 +360,23 @@
       --rx: 0deg;
       --ry: 0deg;
       background:
-        radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgba(240, 185, 11, 0.085), transparent 55%),
-        linear-gradient(165deg, rgba(16, 23, 39, 0.86) 0%, rgba(9, 13, 23, 0.88) 100%);
+        radial-gradient(440px circle at var(--spot-x) var(--spot-y), rgba(240, 185, 11, 0.11), transparent 55%),
+        linear-gradient(165deg, rgba(15, 22, 38, 0.90) 0%, rgba(8, 12, 22, 0.92) 100%);
       backdrop-filter: blur(16px) saturate(135%);
       -webkit-backdrop-filter: blur(16px) saturate(135%);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.17);
       border-radius: 14px;
       position: relative;
       overflow: hidden;
       box-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.52),
-        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 20px 44px rgba(0, 0, 0, 0.54),
+        0 1px 0 rgba(255, 255, 255, 0.07) inset,
         0 -1px 0 rgba(0, 0, 0, 0.45) inset;
-      transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+      transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
       transform-style: preserve-3d;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
       will-change: transform;
-      animation: panelDockIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: panelFadeIn 0.35s ease-out;
     }
 
     body.no-3d .panel {
@@ -384,25 +385,17 @@
     }
 
     .panel:hover {
-      border-color: rgba(240, 185, 11, 0.32);
+      border-color: rgba(240, 185, 11, 0.36);
       box-shadow:
-        0 26px 56px rgba(0, 0, 0, 0.62),
-        0 0 28px rgba(240, 185, 11, 0.07),
-        0 1px 0 rgba(255, 255, 255, 0.11) inset;
+        0 26px 56px rgba(0, 0, 0, 0.64),
+        0 0 28px rgba(240, 185, 11, 0.09),
+        0 1px 0 rgba(255, 255, 255, 0.12) inset;
     }
 
-    @keyframes panelDockIn {
-      from {
-        opacity: 0;
-        transform: perspective(1200px) translateY(14px) rotateX(5deg) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
-      }
+    @keyframes panelFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
     }
-
-    .panel:nth-child(2) { animation-delay: 0.07s; }
 
     /* Top specular metallic edge */
     .panel::before {
@@ -1523,6 +1516,14 @@
       color: #52ffba;
       line-height: 1.65;
       overflow-x: auto;
+    }
+
+    @media (max-width: 1380px) {
+      .pill-cyan { display: none; }
+    }
+
+    @media (max-width: 1220px) {
+      .pill-emerald { display: none; }
     }
 
     @media (max-width: 1160px) {
