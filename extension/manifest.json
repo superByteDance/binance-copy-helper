@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "币安跟单助手 Open-Source (官方跟单名额抢位)",
+  "version": "2.0.0",
+  "description": "24小时监控币安官方合约跟单位空位，发现空位快速填充并提交跟单申请。免费开源、零外部传输、不触碰私钥。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.binance.com/*/copy-trading/lead-details/*",
+        "https://www.binance.info/*/copy-trading/lead-details/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
